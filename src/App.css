@@ -1,0 +1,7 @@
+.app {
+  min-height: 100vh;
+}
+
+.app-content {
+  min-height: calc(100vh - 70px);
+}

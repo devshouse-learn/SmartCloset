@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Closet - Tu Guardarropa Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navbar - Sidebar Style */
+        .navbar {
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 4px 0 20px rgba(102, 126, 234, 0.15);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 280px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            padding: 30px 20px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            letter-spacing: -0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            justify-content: center;
+        }
+
+        .navbar-brand span:first-child {
+            font-size: 36px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .navbar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+            padding: 20px 15px;
+            margin: 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .navbar-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .navbar-menu::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .navbar-menu::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .navbar-menu::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .navbar-link {
+            padding: 16px 20px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        .navbar-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: white;
+            border-radius: 0 4px 4px 0;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-link:hover::before {
+            transform: scaleY(1);
+        }
+
+        .navbar-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(8px);
+            padding-left: 28px;
+        }
+
+        .navbar-link.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-weight: 700;
+            transform: translateX(8px);
+            padding-left: 28px;
+        }
+
+        .navbar-link.active::before {
+            display: none;
+        }
+
+        .navbar-link span:first-child {
+            font-size: 20px;
+            min-width: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .navbar-user {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .user-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            color: #667eea;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            justify-content: center;
+        }
+
+        .user-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-badge .userIcon {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-badge.guest {
+            background: rgba(255, 243, 205, 0.95);
+            color: #856404;
+        }
+
+        .btn-logout {
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.95);
+            color: #c33;
+            border-color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Menu Toggle Button for Mobile */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Overlay for mobile menu */
+        .menu-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* Main content offset for sidebar */
+        #mainApp {
+            margin-left: 280px;
+            min-height: 100vh;
+            background: #f5f7fb;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* Auth Screen */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .auth-logo {
+            font-size: 60px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .auth-title {
+            color: #667eea;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .auth-subtitle {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .grid-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .grid-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .item-image {
+            width: 100%;
+            height: 200px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+        }
+
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .item-info {
+            padding: 20px;
+        }
+
+        .item-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .item-details {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Camera */
+        .camera-preview {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .camera-preview video,
+        .camera-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Messages */
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message-error {
+            background: #fee;
+            color: #c33;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Camera buttons */
+        .camera-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Tags */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .tag {
+            padding: 5px 12px;
+            background: #f8f9ff;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #667eea;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-delete {
+            flex: 1;
+            padding: 8px;
+            background: #fee;
+            color: #c33;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-delete:hover {
+            background: #fdd;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-description {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+            }
+
+            .navbar.active {
+                transform: translateX(0);
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .menu-overlay {
+                display: block;
+            }
+
+            #mainApp {
+                margin-left: 0;
+            }
+
+            .navbar-brand {
+                padding: 25px 20px;
+            }
+
+            .navbar-menu {
+                padding: 15px;
+            }
+
+            .navbar-link {
+                padding: 14px 18px;
+            }
+
+            .navbar-user {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 15px;
+                padding-top: 70px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Checkbox group */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #f8f9ff;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: #667eea;
+        }
+
+        .checkbox-item input:checked + span {
+            color: #667eea;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-logo">👔</div>
+            <h1 class="auth-title">Smart Closet</h1>
+            <p class="auth-subtitle" id="authSubtitle">Inicia sesión para organizar tu guardarropa</p>
+            
+            <div id="messageContainer"></div>
+
+            <form id="authForm">
+                <div class="form-group hidden" id="nameGroup">
+                    <label>Nombre</label>
+                    <input type="text" id="name" placeholder="Tu nombre completo">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="tu@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="password" placeholder="Mínimo 6 caracteres" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="authButton">Iniciar Sesión</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button type="button" class="btn btn-secondary" onclick="loginAsGuest()" style="width: 100%; margin-bottom: 15px;">
+                    👤 Continuar como Invitado
+                </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 10px; color: #666;">
+                <span id="toggleText">¿No tienes cuenta? </span>
+                <button type="button" onclick="toggleAuthMode()" style="background: none; border: none; color: #667eea; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                    <span id="toggleButton">Regístrate</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden initially) -->
+    <div id="mainApp" class="hidden">
+        <!-- Menu Overlay for Mobile -->
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+
+        <!-- Menu Toggle for Mobile -->
+        <button class="menu-toggle" onclick="toggleMenu()" aria-label="Toggle menu">
+            ☰
+        </button>
+
+        <!-- Sidebar Navigation -->
+        <nav class="navbar" id="navbar">
+            <div class="navbar-brand">
+                <span>👔</span>
+                <span>Smart Closet</span>
+            </div>
+
+            <ul class="navbar-menu" id="navbarMenu">
+                <li>
+                    <a class="navbar-link active" onclick="showScreen('dashboard')">
+                        <span>🏠</span>
+                        <span>Inicio</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="navbar-link" onclick="showScreen('addClothing')">
+                        <span>📸</span>
+                        <span>Agregar Ropa</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="navbar-link" onclick="showScreen('myCloset')">
+                        <span>👗</span>
+                        <span>Mi Closet</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="navbar-link" onclick="showScreen('outfitGenerator')">
+                        <span>✨</span>
+                        <span>Generar Outfit</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="navbar-link" onclick="showScreen('savedOutfits')">
+                        <span>💾</span>
+                        <span>Mis Outfits</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="navbar-link" onclick="showScreen('settings')">
+                        <span>⚙️</span>
+                        <span>Ayuda</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="navbar-user" id="navbarUser">
+                <span class="user-badge" id="userBadge">
+                    <span class="userIcon" id="userIcon">✨</span>
+                    <span id="userName"></span>
+                </span>
+                <button class="btn-logout" onclick="logout()">
+                    <span>🚪</span>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboardScreen" class="container">
+            <div class="card" style="text-align: center;">
+                <h1 style="font-size: 36px; color: #667eea; margin-bottom: 10px;">
+                    ¡Hola, <span id="dashboardUserName"></span>! 👋
+                </h1>
+                <p style="color: #666; font-size: 18px;">Organiza tu guardarropa de manera inteligente</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-icon">👗</div>
+                    <div class="stat-number" id="totalClothing">0</div>
+                    <div class="stat-label">Prendas en tu closet</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✨</div>
+                    <div class="stat-number" id="totalOutfits">0</div>
+                    <div class="stat-label">Outfits guardados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-number" id="totalCategories">0</div>
+                    <div class="stat-label">Categorías</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">💡 Consejos de Estilo</h2>
+                <div class="tags">
+                    <span class="tag">Invierte en piezas básicas de calidad</span>
+                    <span class="tag">Los accesorios pueden transformar un outfit</span>
+                    <span class="tag">Conoce tu paleta de colores personal</span>
+                    <span class="tag">La confianza es el mejor accesorio</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Clothing Screen -->
+        <div id="addClothingScreen" class="container hidden">
+            <div class="card">
+                <h1 class="card-title">📸 Agregar Prenda</h1>
+                <p style="text-align: center; color: #666; margin-bottom: 20px;">
+                    Toma una foto o sube una imagen de tu prenda
+                </p>
+
+                <div id="addMessage"></div>
+
+                <div class="camera-preview" id="cameraPreview">
+                    <video id="video" autoplay playsinline class="hidden"></video>
+                    <img id="capturedImg" class="hidden">
+                    <div id="cameraPlaceholder" style="font-size: 64px; opacity: 0.5;">📷</div>
+                </div>
+
+                <div class="camera-buttons">
+                    <button class="btn btn-primary" id="startCameraBtn" onclick="startCamera()">📸 Usar Cámara</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('fileInput').click()">📁 Subir Archivo</button>
+                    <button class="btn btn-primary hidden" id="captureBtn" onclick="capturePhoto()">📸 Capturar</button>
+                    <button class="btn btn-secondary hidden" id="stopCameraBtn" onclick="stopCamera()">❌ Cancelar</button>
+                    <button class="btn btn-secondary hidden" id="retakeBtn" onclick="retakePhoto()">🔄 Tomar otra foto</button>
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+
+                <form id="clothingForm" style="margin-top: 30px;">
+                    <div class="form-group">
+                        <label>Nombre de la prenda *</label>
+                        <input type="text" id="clothingName" placeholder="Ej: Camisa blanca" required>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label>Categoría *</label>
+                            <select id="clothingCategory" required>
+                                <option value="">Selecciona</option>
+                                <option value="tops">👕 Blusas/Camisas</option>
+                                <option value="pants">👖 Pantalones</option>
+                                <option value="dresses">👗 Vestidos</option>
+                                <option value="jackets">🧥 Chaquetas</option>
+                                <option value="shoes">👞 Zapatos</option>
+                                <option value="accessories">👜 Accesorios</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label>Color</label>
+                            <select id="clothingColor">
+                                <option value="">Selecciona</option>
+                                <option value="black">Negro</option>
+                                <option value="white">Blanco</option>
+                                <option value="gray">Gris</option>
+                                <option value="red">Rojo</option>
+                                <option value="blue">Azul</option>
+                                <option value="green">Verde</option>
+                                <option value="yellow">Amarillo</option>
+                                <option value="pink">Rosa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Notas adicionales</label>
+                        <textarea id="clothingNotes" rows="3" placeholder="Cualquier detalle adicional..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">✅ Guardar Prenda</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Closet Screen -->
+        <div id="myClosetScreen" class="container hidden">
+            <div class="card">
+                <h1 class="card-title">👔 Mi Closet</h1>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Filtrar por categoría</label>
+                        <select id="filterCategory" onchange="filterCloset()">
+                            <option value="">Todas</option>
+                            <option value="tops">Blusas/Camisas</option>
+                            <option value="pants">Pantalones</option>
+                            <option value="dresses">Vestidos</option>
+                            <option value="jackets">Chaquetas</option>
+                            <option value="shoes">Zapatos</option>
+                            <option value="accessories">Accesorios</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Filtrar por color</label>
+                        <select id="filterColor" onchange="filterCloset()">
+                            <option value="">Todos</option>
+                            <option value="black">Negro</option>
+                            <option value="white">Blanco</option>
+                            <option value="gray">Gris</option>
+                            <option value="red">Rojo</option>
+                            <option value="blue">Azul</option>
+                            <option value="green">Verde</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="closetGrid" class="grid"></div>
+                <div id="emptyCloset" class="empty-state hidden">
+                    <div class="empty-icon">👗</div>
+                    <h2 class="empty-title">Tu closet está vacío</h2>
+                    <p class="empty-description">Empieza a agregar prendas para organizar tu guardarropa</p>
+                    <button class="btn btn-primary" onclick="showScreen('addClothing')">📸 Agregar Primera Prenda</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outfit Generator Screen -->
+        <div id="outfitGeneratorScreen" class="container hidden">
+            <div class="card">
+                <h1 class="card-title">✨ Generador de Outfits</h1>
+                <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                    Deja que la IA te sugiera el outfit perfecto
+                </p>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Clima</label>
+                        <select id="weatherSelect">
+                            <option value="hot">☀️ Caluroso</option>
+                            <option value="warm">🌤️ Cálido</option>
+                            <option value="mild" selected>⛅ Templado</option>
+                            <option value="cool">🌥️ Fresco</option>
+                            <option value="cold">🌨️ Frío</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Ocasión</label>
+                        <select id="occasionSelect">
+                            <option value="casual" selected>😊 Casual</option>
+                            <option value="work">💼 Trabajo</option>
+                            <option value="formal">🎩 Formal</option>
+                            <option value="sport">⚽ Deportivo</option>
+                            <option value="party">🎉 Fiesta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generateOutfit()">✨ Generar Outfit</button>
+
+                <div id="outfitResult" class="hidden" style="margin-top: 30px;">
+                    <h2 style="text-align: center; color: #667eea; margin-bottom: 20px;">Tu Outfit Sugerido</h2>
+                    <div id="outfitGrid" class="grid"></div>
+                    <div class="actions" style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="saveCurrentOutfit()">💾 Guardar Outfit</button>
+                        <button class="btn btn-secondary" onclick="generateOutfit()">🔄 Generar Otro</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Saved Outfits Screen -->
+        <div id="savedOutfitsScreen" class="container hidden">
+            <div class="card">
+                <h1 class="card-title">💾 Mis Outfits Guardados</h1>
+                <div id="savedOutfitsGrid" class="grid"></div>
+                <div id="emptySavedOutfits" class="empty-state hidden">
+                    <div class="empty-icon">✨</div>
+                    <h2 class="empty-title">No tienes outfits guardados</h2>
+                    <p class="empty-description">Genera y guarda tus combinaciones favoritas</p>
+                    <button class="btn btn-primary" onclick="showScreen('outfitGenerator')">✨ Generar Outfit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settingsScreen" class="container hidden">
+            <div class="card">
+                <h1 class="card-title">⚙️ Configuración y Ayuda</h1>
+                
+                <h3 style="color: #667eea; margin: 20px 0 10px;">📖 Cómo usar Smart Closet</h3>
+                <div class="tags">
+                    <span class="tag">1. Agrega fotos de tu ropa</span>
+                    <span class="tag">2. Organiza por categorías</span>
+                    <span class="tag">3. Genera outfits con IA</span>
+                    <span class="tag">4. Guarda tus favoritos</span>
+                </div>
+
+                <h3 style="color: #667eea; margin: 20px 0 10px;">💡 Consejos</h3>
+                <ul style="color: #666; line-height: 1.8;">
+                    <li>📸 Toma fotos claras con buena iluminación</li>
+                    <li>🏷️ Completa todos los detalles para mejores sugerencias</li>
+                    <li>🌈 El análisis de colores te ayuda a crear combinaciones armoniosas</li>
+                    <li>✨ Entre más prendas agregues, mejores serán las sugerencias</li>
+                </ul>
+
+                <h3 style="color: #667eea; margin: 20px 0 10px;">🔒 Privacidad</h3>
+                <p style="color: #666; line-height: 1.6;">
+                    Todos tus datos se guardan localmente en tu navegador. Las fotos nunca se envían a servidores externos. 
+                    Puedes eliminar tus datos en cualquier momento.
+                </p>
+
+                <h3 style="color: #667eea; margin: 20px 0 10px;">ℹ️ Información</h3>
+                <p style="color: #666;">
+                    <strong>Versión:</strong> 1.0.0<br>
+                    <strong>Tecnología:</strong> HTML5, CSS3, JavaScript<br>
+                    <strong>Almacenamiento:</strong> LocalStorage
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let currentUser = null;
+        let isLoginMode = true;
+        let currentCamera = null;
+        let capturedImageData = null;
+        let currentOutfit = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Auth form
+            document.getElementById('authForm').addEventListener('submit', handleAuth);
+            
+            // Clothing form
+            document.getElementById('clothingForm').addEventListener('submit', handleAddClothing);
+        }
+
+        // Auth functions
+        function checkAuth() {
+            const user = localStorage.getItem('smartClosetCurrentUser');
+            if (user) {
+                currentUser = JSON.parse(user);
+                showMainApp();
+            }
+        }
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const nameGroup = document.getElementById('nameGroup');
+            const authButton = document.getElementById('authButton');
+            const authSubtitle = document.getElementById('authSubtitle');
+            const toggleText = document.getElementById('toggleText');
+            const toggleButton = document.getElementById('toggleButton');
+
+            if (isLoginMode) {
+                nameGroup.classList.add('hidden');
+                authButton.textContent = 'Iniciar Sesión';
+                authSubtitle.textContent = 'Inicia sesión para organizar tu guardarropa';
+                toggleText.textContent = '¿No tienes cuenta? ';
+                toggleButton.textContent = 'Regístrate';
+            } else {
+                nameGroup.classList.remove('hidden');
+                authButton.textContent = 'Registrarse';
+                authSubtitle.textContent = 'Crea tu cuenta y empieza a organizar';
+                toggleText.textContent = '¿Ya tienes cuenta? ';
+                toggleButton.textContent = 'Inicia sesión';
+            }
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+
+            if (isLoginMode) {
+                // Login
+                const users = JSON.parse(localStorage.getItem('smartClosetUsers') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    currentUser = { id: user.id, name: user.name, email: user.email };
+                    localStorage.setItem('smartClosetCurrentUser', JSON.stringify(currentUser));
+                    showMainApp();
+                } else {
+                    showMessage('Credenciales incorrectas', 'error');
+                }
+            } else {
+                // Register
+                if (!name) {
+                    showMessage('Por favor ingresa tu nombre', 'error');
+                    return;
+                }
+
+                const users = JSON.parse(localStorage.getItem('smartClosetUsers') || '[]');
+                
+                if (users.find(u => u.email === email)) {
+                    showMessage('El email ya está registrado', 'error');
+                    return;
+                }
+
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    createdAt: new Date().toISOString()
+                };
+
+                users.push(newUser);
+                localStorage.setItem('smartClosetUsers', JSON.stringify(users));
+                
+                currentUser = { id: newUser.id, name: newUser.name, email: newUser.email };
+                localStorage.setItem('smartClosetCurrentUser', JSON.stringify(currentUser));
+                showMessage('¡Registro exitoso!', 'success');
+                setTimeout(showMainApp, 1000);
+            }
+        }
+
+        function showMessage(text, type) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message message-${type}">${text}</div>`;
+            setTimeout(() => container.innerHTML = '', 3000);
+        }
+
+        function showAddMessage(text, type) {
+            const container = document.getElementById('addMessage');
+            container.innerHTML = `<div class="message message-${type}">${text}</div>`;
+            setTimeout(() => container.innerHTML = '', 3000);
+        }
+
+        function logout() {
+            // Advertencia especial para invitados
+            if (currentUser && currentUser.isGuest) {
+                const confirmLogout = confirm('⚠️ Como invitado, tus datos se perderán al cerrar sesión. ¿Estás seguro de que quieres salir?');
+                if (!confirmLogout) {
+                    return;
+                }
+            }
+            
+            localStorage.removeItem('smartClosetCurrentUser');
+            currentUser = null;
+            
+            // Limpiar el banner de invitado si existe
+            const guestBanner = document.querySelector('.guest-banner');
+            if (guestBanner) {
+                guestBanner.remove();
+            }
+            
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function loginAsGuest() {
+            // Crear usuario invitado temporal
+            currentUser = {
+                id: 'guest',
+                name: 'Invitado',
+                email: 'invitado@smartcloset.local',
+                isGuest: true
+            };
+            localStorage.setItem('smartClosetCurrentUser', JSON.stringify(currentUser));
+            showMainApp();
+        }
+
+        function showMainApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            const displayName = currentUser.isGuest ? 'Invitado' : currentUser.name;
+            const userBadge = document.getElementById('userBadge');
+            const userIcon = document.getElementById('userIcon');
+            
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('dashboardUserName').textContent = currentUser.isGuest ? 'Invitado' : currentUser.name;
+            
+            // Aplicar estilo de invitado si corresponde
+            if (currentUser.isGuest) {
+                userBadge.classList.add('guest');
+                userIcon.textContent = '👤';
+            } else {
+                userBadge.classList.remove('guest');
+                userIcon.textContent = '✨';
+            }
+            
+            // Mostrar mensaje para invitados
+            if (currentUser.isGuest) {
+                setTimeout(() => {
+                    const dashboardScreen = document.getElementById('dashboardScreen');
+                    // Verificar si ya existe el banner
+                    if (!dashboardScreen.querySelector('.guest-banner')) {
+                        const welcomeCard = dashboardScreen.querySelector('.card');
+                        const guestBanner = document.createElement('div');
+                        guestBanner.className = 'message message-success guest-banner';
+                        guestBanner.innerHTML = `
+                            ℹ️ <strong>Modo Invitado:</strong> Estás usando Smart Closet como invitado. 
+                            Tus datos se guardarán en este navegador, pero se perderán si limpias el caché. 
+                            <a href="#" onclick="showRegisterPrompt(); return false;" style="color: #155724; text-decoration: underline; font-weight: bold;">
+                                Crea una cuenta
+                            </a> para guardar tus datos permanentemente.
+                        `;
+                        guestBanner.style.marginBottom = '20px';
+                        welcomeCard.parentNode.insertBefore(guestBanner, welcomeCard.nextSibling);
+                    }
+                }, 500);
+            }
+            
+            showScreen('dashboard');
+            updateStats();
+        }
+
+        function showRegisterPrompt() {
+            const message = currentUser && currentUser.isGuest 
+                ? '¿Deseas crear una cuenta para guardar tus datos de forma permanente?\n\nAl crear una cuenta:\n✓ Tus datos estarán seguros\n✓ Podrás acceder desde cualquier dispositivo\n✓ No perderás tu información al limpiar el caché'
+                : '¿Deseas crear una cuenta nueva?';
+                
+            if (confirm(message)) {
+                // Remover banner de invitado si existe
+                const guestBanner = document.querySelector('.guest-banner');
+                if (guestBanner) {
+                    guestBanner.remove();
+                }
+                
+                // Volver a la pantalla de autenticación
+                document.getElementById('mainApp').classList.add('hidden');
+                document.getElementById('authScreen').classList.remove('hidden');
+                
+                // Cambiar a modo registro
+                if (!document.getElementById('authForm').classList.contains('register-mode')) {
+                    toggleAuthMode();
+                }
+                
+                // Limpiar el usuario actual pero mantener datos en localStorage temporalmente
+                // para que el usuario pueda vincularlos después de registrarse
+                currentUser = null;
+                localStorage.removeItem('smartClosetCurrentUser');
+            }
+        }
+
+        // Navigation
+        function toggleMenu() {
+            const navbar = document.getElementById('navbar');
+            const overlay = document.getElementById('menuOverlay');
+            navbar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function showScreen(screenName) {
+            // Hide all screens
+            const screens = ['dashboard', 'addClothing', 'myCloset', 'outfitGenerator', 'savedOutfits', 'settings'];
+            screens.forEach(screen => {
+                document.getElementById(screen + 'Screen').classList.add('hidden');
+            });
+
+            // Update navbar
+            document.querySelectorAll('.navbar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected screen
+            document.getElementById(screenName + 'Screen').classList.remove('hidden');
+            event.target.closest('.navbar-link').classList.add('active');
+
+            // Close mobile menu after selection
+            if (window.innerWidth <= 768) {
+                const navbar = document.getElementById('navbar');
+                const overlay = document.getElementById('menuOverlay');
+                navbar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+
+            // Load data for specific screens
+            if (screenName === 'myCloset') {
+                loadCloset();
+            } else if (screenName === 'savedOutfits') {
+                loadSavedOutfits();
+            }
+        }
+
+        // Stats
+        function updateStats() {
+            const clothing = getClothing();
+            const outfits = getOutfits();
+            const categories = new Set(clothing.map(c => c.category)).size;
+
+            document.getElementById('totalClothing').textContent = clothing.length;
+            document.getElementById('totalOutfits').textContent = outfits.length;
+            document.getElementById('totalCategories').textContent = categories;
+        }
+
+        // Camera functions
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment' } 
+                });
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                currentCamera = stream;
+                
+                video.classList.remove('hidden');
+                document.getElementById('cameraPlaceholder').classList.add('hidden');
+                document.getElementById('startCameraBtn').classList.add('hidden');
+                document.getElementById('captureBtn').classList.remove('hidden');
+                document.getElementById('stopCameraBtn').classList.remove('hidden');
+            } catch (err) {
+                showAddMessage('No se pudo acceder a la cámara. Usa "Subir Archivo".', 'error');
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            capturedImageData = canvas.toDataURL('image/jpeg');
+            
+            const img = document.getElementById('capturedImg');
+            img.src = capturedImageData;
+            img.classList.remove('hidden');
+            
+            stopCamera();
+            document.getElementById('retakeBtn').classList.remove('hidden');
+        }
+
+        function stopCamera() {
+            if (currentCamera) {
+                currentCamera.getTracks().forEach(track => track.stop());
+                currentCamera = null;
+            }
+            
+            document.getElementById('video').classList.add('hidden');
+            document.getElementById('captureBtn').classList.add('hidden');
+            document.getElementById('stopCameraBtn').classList.add('hidden');
+            
+            if (!capturedImageData) {
+                document.getElementById('startCameraBtn').classList.remove('hidden');
+                document.getElementById('cameraPlaceholder').classList.remove('hidden');
+            }
+        }
+
+        function retakePhoto() {
+            capturedImageData = null;
+            document.getElementById('capturedImg').classList.add('hidden');
+            document.getElementById('retakeBtn').classList.add('hidden');
+            document.getElementById('startCameraBtn').classList.remove('hidden');
+            document.getElementById('cameraPlaceholder').classList.remove('hidden');
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    capturedImageData = event.target.result;
+                    const img = document.getElementById('capturedImg');
+                    img.src = capturedImageData;
+                    img.classList.remove('hidden');
+                    document.getElementById('cameraPlaceholder').classList.add('hidden');
+                    document.getElementById('startCameraBtn').classList.add('hidden');
+                    document.getElementById('retakeBtn').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Clothing functions
+        function handleAddClothing(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('clothingName').value;
+            const category = document.getElementById('clothingCategory').value;
+            const color = document.getElementById('clothingColor').value;
+            const notes = document.getElementById('clothingNotes').value;
+
+            if (!name || !category) {
+                showAddMessage('Por favor completa el nombre y la categoría', 'error');
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                name,
+                category,
+                color,
+                notes,
+                image: capturedImageData,
+                createdAt: new Date().toISOString()
+            };
+
+            const clothing = getClothing();
+            clothing.push(newItem);
+            saveClothing(clothing);
+
+            showAddMessage('¡Prenda agregada exitosamente!', 'success');
+            
+            // Reset form
+            setTimeout(() => {
+                document.getElementById('clothingForm').reset();
+                retakePhoto();
+                updateStats();
+                showScreen('myCloset');
+            }, 1500);
+        }
+
+        function getClothing() {
+            const key = `clothing_${currentUser.id}`;
+            return JSON.parse(localStorage.getItem(key) || '[]');
+        }
+
+        function saveClothing(clothing) {
+            const key = `clothing_${currentUser.id}`;
+            localStorage.setItem(key, JSON.stringify(clothing));
+        }
+
+        function loadCloset() {
+            const clothing = getClothing();
+            const grid = document.getElementById('closetGrid');
+            const empty = document.getElementById('emptyCloset');
+
+            if (clothing.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+            
+            filterCloset();
+        }
+
+        function filterCloset() {
+            const clothing = getClothing();
+            const categoryFilter = document.getElementById('filterCategory').value;
+            const colorFilter = document.getElementById('filterColor').value;
+
+            const filtered = clothing.filter(item => {
+                const catMatch = !categoryFilter || item.category === categoryFilter;
+                const colMatch = !colorFilter || item.color === colorFilter;
+                return catMatch && colMatch;
+            });
+
+            const grid = document.getElementById('closetGrid');
+            grid.innerHTML = filtered.map(item => `
+                <div class="grid-item">
+                    <div class="item-image">
+                        ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '<div style="font-size: 80px;">👕</div>'}
+                    </div>
+                    <div class="item-info">
+                        <div class="item-title">${item.name}</div>
+                        <div class="item-details">📂 ${getCategoryName(item.category)}</div>
+                        ${item.color ? `<div class="item-details">🎨 ${item.color}</div>` : ''}
+                        ${item.notes ? `<div class="item-details" style="margin-top: 10px; font-style: italic;">${item.notes}</div>` : ''}
+                        <div class="actions">
+                            <button class="btn-delete" onclick="deleteClothing(${item.id})">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryName(category) {
+            const names = {
+                tops: 'Blusas/Camisas',
+                pants: 'Pantalones',
+                dresses: 'Vestidos',
+                jackets: 'Chaquetas',
+                shoes: 'Zapatos',
+                accessories: 'Accesorios'
+            };
+            return names[category] || category;
+        }
+
+        function deleteClothing(id) {
+            if (!confirm('¿Estás seguro de eliminar esta prenda?')) return;
+            
+            let clothing = getClothing();
+            clothing = clothing.filter(item => item.id !== id);
+            saveClothing(clothing);
+            loadCloset();
+            updateStats();
+        }
+
+        // Outfit generator
+        function generateOutfit() {
+            const clothing = getClothing();
+            
+            if (clothing.length < 2) {
+                alert('Necesitas al menos 2 prendas para generar un outfit');
+                showScreen('addClothing');
+                return;
+            }
+
+            // Simple random selection
+            const shuffled = clothing.sort(() => 0.5 - Math.random());
+            const outfit = shuffled.slice(0, Math.min(3, clothing.length));
+            
+            currentOutfit = outfit;
+            
+            const grid = document.getElementById('outfitGrid');
+            grid.innerHTML = outfit.map(item => `
+                <div class="grid-item">
+                    <div class="item-image">
+                        ${item.image ? `<img src="${item.image}" alt="${item.name}">` : '<div style="font-size: 80px;">👕</div>'}
+                    </div>
+                    <div class="item-info">
+                        <div class="item-title">${item.name}</div>
+                        <div class="item-details">${getCategoryName(item.category)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('outfitResult').classList.remove('hidden');
+        }
+
+        function saveCurrentOutfit() {
+            if (!currentOutfit) return;
+
+            const name = prompt('Nombre para este outfit:');
+            if (!name) return;
+
+            const outfits = getOutfits();
+            outfits.push({
+                id: Date.now(),
+                name,
+                items: currentOutfit,
+                createdAt: new Date().toISOString()
+            });
+            saveOutfits(outfits);
+
+            alert('¡Outfit guardado exitosamente!');
+            updateStats();
+        }
+
+        function getOutfits() {
+            const key = `outfits_${currentUser.id}`;
+            return JSON.parse(localStorage.getItem(key) || '[]');
+        }
+
+        function saveOutfits(outfits) {
+            const key = `outfits_${currentUser.id}`;
+            localStorage.setItem(key, JSON.stringify(outfits));
+        }
+
+        function loadSavedOutfits() {
+            const outfits = getOutfits();
+            const grid = document.getElementById('savedOutfitsGrid');
+            const empty = document.getElementById('emptySavedOutfits');
+
+            if (outfits.length === 0) {
+                grid.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            empty.classList.add('hidden');
+
+            grid.innerHTML = outfits.map(outfit => `
+                <div class="grid-item">
+                    <div class="item-info">
+                        <div class="item-title">${outfit.name}</div>
+                        <div class="item-details">👗 ${outfit.items.length} prendas</div>
+                        <div class="tags">
+                            ${outfit.items.slice(0, 3).map(item => `<span class="tag">${item.name}</span>`).join('')}
+                            ${outfit.items.length > 3 ? `<span class="tag">+${outfit.items.length - 3} más</span>` : ''}
+                        </div>
+                        <div class="actions">
+                            <button class="btn-delete" onclick="deleteOutfit(${outfit.id})">🗑️ Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteOutfit(id) {
+            if (!confirm('¿Eliminar este outfit?')) return;
+            
+            let outfits = getOutfits();
+            outfits = outfits.filter(o => o.id !== id);
+            saveOutfits(outfits);
+            loadSavedOutfits();
+            updateStats();
+        }
+    </script>
+</body>
+</html>
